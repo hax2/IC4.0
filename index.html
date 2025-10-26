@@ -64,13 +64,20 @@
 <body>
   <div class="container">
     <header>
-      <h1>Manufacturing & Production Systems — Study Quiz</h1>
+      <h1 id="title">Study Quiz — <span id="moduleTitle">Manufacturing & Production Systems</span></h1>
       <span class="chip">Open-ended & Multiple Choice</span>
       <span class="chip">Answer‑obscured until reveal</span>
     </header>
 
     <div class="panel">
       <div class="controls">
+        <select id="moduleSelect" title="Pick module">
+          <option value="intro">Intro: Production Systems</option>
+          <option value="auto">Automated Manufacturing</option>
+          <option value="mm">Material Management</option>
+          <option value="im">Information Management</option>
+          <option value="ic">Industrial Communications</option>
+        </select>
         <select id="typeFilter" title="Filter by question type">
           <option value="all">All types</option>
           <option value="mc">Multiple Choice</option>
@@ -91,182 +98,140 @@
   </div>
 
   <script>
-    // === Data: Questions derived from "Introduction — General Concepts of Production Systems and Manufacturing" ===
+    // === Datasets ===
     // Each item: { id, type: 'mc'|'open', topic, question, options?, correct, explanation }
-    const DATA = [
-      {
-        id: 1,
-        type: 'open',
-        topic: 'Production — Basics',
-        question: 'Define production in the context of industrial systems. What activities might it include aside from the core transformation step?',
-        correct: 'Production is the creation of goods or services with economic value using resources; beyond transformation it can include raw material handling, manufacturing, storage, distribution, etc.',
-        explanation: 'Captures both value creation and the broader chain such as handling, storage, and distribution.'
+    const MODULES = {
+      intro: {
+        title: 'Manufacturing & Production Systems',
+        data: [
+          { id: 1, type: 'open', topic: 'Production — Basics', question: 'Define production in the context of industrial systems. What activities might it include aside from the core transformation step?', correct: 'Production is the creation of goods or services with economic value using resources; beyond transformation it can include raw material handling, manufacturing, storage, distribution, etc.', explanation: 'Captures both value creation and the broader chain such as handling, storage, and distribution.' },
+          { id: 2, type: 'mc', topic: 'Production — Basics', question: 'Which statement best describes production factors in classical economics?', options: ['They are consumed and become part of the final product, like paint and steel.','They facilitate production but are not part of the final product; typically natural resources, manpower, and capital goods.','They are only financial assets like cash and equity.','They always refer to intermediate products only.'], correct: 1, explanation: 'Classical factors are natural resources, labor, and capital goods; they enable production without becoming the product.' },
+          { id: 3, type: 'mc', topic: 'Inputs & Outputs', question: 'Intermediate products are…', options: ['Final goods sold to consumers.','Inputs used to produce other products, e.g., steel, engines, paints.','Always intangible services.','Synonymous with raw materials only.'], correct: 1, explanation: 'Intermediates are outputs from one unit used as inputs in another.' },
+          { id: 4, type: 'open', topic: 'Systems', question: 'Sketch in words a production system and name its key elements and flows.', correct: 'A set of interrelated elements aimed at obtaining goods/services; flows include raw materials (RM), intermediate products (IP), final products (FP) across production units (PU).', explanation: 'Mentions RM, IP, FP and PUs as in the schematic.' },
+          { id: 5, type: 'mc', topic: 'Economic Sectors', question: 'Which activity belongs to the primary sector as defined here?', options: ['Automobile assembly','Textile dyeing','Apiculture','Retail logistics'], correct: 2, explanation: 'Primary sector extracts from nature; apiculture (beekeeping) qualifies.' },
+          { id: 6, type: 'open', topic: 'Economic Sectors', question: 'Differentiate the primary, secondary, and tertiary sectors in one sentence each.', correct: 'Primary: extraction of resources from nature; Secondary: conversion of resources into finished goods; Tertiary: services that support the economy without tangible goods.', explanation: 'Matches slide definitions.' },
+          { id: 7, type: 'mc', topic: 'Manufacturing — Concept', question: 'Manufacturing, in this course, most closely means…', options: ['Any artisanal one-off craft work only.','Production of objects in series, at mass volumes, via industrial means.','Only software production.','Only extraction activities.'], correct: 1, explanation: 'Manufacturing is associated with serial, mass production of goods by industrial means.' },
+          { id: 8, type: 'mc', topic: 'Manufacturing — Classification', question: 'Which pairing is correct for discrete vs. continuous manufacturing?', options: ['Continuous: toys; Discrete: gasoline','Continuous: cement; Discrete: cars','Continuous: appliances; Discrete: steel','Continuous: mobile phones; Discrete: crude oil'], correct: 1, explanation: 'Continuous (process) yields indistinct units like cement; discrete produces countable items like cars.' },
+          { id: 9, type: 'open', topic: 'Industrial Processes', question: 'Give two examples of processes from two different industries and the type of products they help produce.', correct: 'Textiles: dyeing or knitting → garments; Car: machining, welding, assembly, painting → vehicles; Petroleum: cracking or fractional distillation → fuels/lubricants.', explanation: 'Any two industries with valid processes and outputs earns full credit.' },
+          { id: 10, type: 'mc', topic: 'Automation — Hierarchy', question: 'Which sequence goes from lower to higher in a typical manufacturing automation hierarchy?', options: ['ERP → SCADA → PLC → Sensors/Actuators','Sensors/Actuators → PLC → SCADA/MES → ERP','MES → ERP → PLC → Sensors/Actuators','SCADA → Sensors → ERP → PLC'], correct: 1, explanation: 'Field (sensors/actuators) → control (PLC) → supervision/operations (SCADA/MES) → enterprise (ERP).' },
+          { id: 11, type: 'open', topic: 'Automation — Software', question: 'Name two categories of software commonly used in manufacturing and give an example task for each.', correct: 'Examples: CAD/CAM for design & toolpaths; MES for operations tracking; SCADA for supervision/control; ERP for enterprise planning; WMS for warehouse management.', explanation: 'Any two correct categories + tasks.' },
+          { id: 12, type: 'mc', topic: 'Manufacturing — Classification', question: 'Discrete manufacturing is BEST characterized by…', options: ['Undistinguishable output stream like gasoline','Clearly countable units like toys or appliances','Operations that occur only in batch chemical plants','Production that occurs only in labs'], correct: 1, explanation: 'Discrete → distinct countable units.' },
+          { id: 13, type: 'open', topic: 'Production — Scope', question: 'List three non-production (in the narrow sense) activities that are still part of the production function as taught here.', correct: 'E.g., raw materials handling, storage, and distribution (logistics). Others like packaging and internal transport also acceptable.', explanation: 'Drawn directly from the production definition slide.' },
+          { id: 14, type: 'mc', topic: 'Inputs & Outputs', question: 'Which is TRUE of factors of production vs. intermediate products?', options: ['Both are consumed into and become the final product.','Factors are not part of the final product; intermediates usually do become part of downstream outputs.','Intermediates are never transformed further.','Factors always refer only to finance capital.'], correct: 1, explanation: 'Factors enable production without being part of the product; intermediates are transformed further.' },
+          { id: 15, type: 'open', topic: 'Industry 4.0', question: 'What does “bringing the real and virtual world together” imply for manufacturing, in one or two sentences?', correct: 'Digitally integrating design, production, and monitoring (e.g., sensors + data + simulation) to drive a smart, connected enterprise characteristic of Industry 4.0.', explanation: 'Synthesis encouraged; phrasing can vary.' }
+        ]
       },
-      {
-        id: 2,
-        type: 'mc',
-        topic: 'Production — Basics',
-        question: 'Which statement best describes production factors in classical economics?',
-        options: [
-          'They are consumed and become part of the final product, like paint and steel.',
-          'They facilitate production but are not part of the final product; typically natural resources, manpower, and capital goods.',
-          'They are only financial assets like cash and equity.',
-          'They always refer to intermediate products only.'
-        ],
-        correct: 1,
-        explanation: 'Classical factors are natural resources, labor, and capital goods; they enable production without becoming the product.'
+      auto: {
+        title: 'Automated Manufacturing',
+        data: [
+          { id: 1, type: 'open', topic: 'Definitions', question: 'Define industrial automation in one sentence.', correct: 'Use of computerized systems to control machinery and/or industrial processes, reducing human intervention.', explanation: 'Condensed from slide definition.' },
+          { id: 2, type: 'mc', topic: 'Automation — Basics', question: 'Which best distinguishes “automation” from “industrial automation” as defined in the slides?', options: ['Automation is only about software; industrial automation is only about robots.','Automation is replacing human operators with technical devices; industrial automation is specifically the use of computerized systems to control machines/processes.','They are synonyms used interchangeably.','Industrial automation refers only to office workflows.'], correct: 1, explanation: 'Automation (general) vs. industrial automation (computerized control).' },
+          { id: 3, type: 'mc', topic: 'Benefits', question: 'Which is NOT listed as a benefit of automation?', options: ['Product quality improvement','Cost reduction','Longer information processing time','Safer installations and worker protection'], correct: 2, explanation: 'Slides list reduction of information processing time, not longer.' },
+          { id: 4, type: 'open', topic: 'Benefits', question: 'Name three benefits of automation related to sustainability or efficiency.', correct: 'Reduction of pollution/environment damage; rational and efficient use of energy and raw materials; cost reduction with fewer inventories and time.', explanation: 'Matches bullet list on benefits.' },
+          { id: 5, type: 'mc', topic: 'Investment', question: 'Which item belongs to the investment phases mentioned?', options: ['Ideation only','Studies, realization, fine tuning, financial expenses','Marketing campaign','Decommissioning'], correct: 1, explanation: 'Those four are listed under Investment.' },
+          { id: 6, type: 'mc', topic: 'Automated Machines', question: 'CNC primarily exemplifies which manufacturing type?', options: ['Additive manufacturing','Subtractive manufacturing','Rotary transfer packaging','Continuous process'], correct: 1, explanation: 'CNC is subtractive.' },
+          { id: 7, type: 'mc', topic: 'Automated Machines', question: 'Which pairing is correct?', options: ['Rotary transfer → chemical cracking','Bottling machines → packaging liquids into containers','Additive manufacturing → milling','CNC → stereolithography'], correct: 1, explanation: 'Bottling machines handle liquid filling/packaging.' },
+          { id: 8, type: 'open', topic: 'Material Transport', question: 'List two categories of internal transport systems referenced and one example each.', correct: 'Overhead systems (e.g., monorails) and ground systems (e.g., AGVs/Autotrack).', explanation: 'As per material transport slides.' },
+          { id: 9, type: 'mc', topic: 'Sensors — Classification', question: 'Which of the following is a valid pairing of classification → example?', options: ['According to information type → presence/position/velocity','According to working principle → digital/analog','According to signal type → resistive/inductive/capacitive','According to measured quantity → pressure/flow/level'], correct: 3, explanation: 'Measured quantity includes pressure, flow, level; signal type is digital/analog; working principle includes resistive/inductive/capacitive; information type includes binary/continuous/detector.' },
+          { id: 10, type: 'open', topic: 'Sensors — Features', question: 'Define sensitivity and resolution for sensors.', correct: 'Sensitivity: ratio of output change to input change. Resolution: minimum detectable change in input.', explanation: 'Static features definitions.' },
+          { id: 11, type: 'mc', topic: 'Sensors — Features', question: 'Which statement about accuracy and repeatability is correct?', options: ['Accuracy is exactly known; repeatability is unknown.','Accuracy (measured − true) is inherently unknown; repeatability is variability of measured values under the same conditions.','Repeatability is proportionality between input and output.','Accuracy is the minimum input value that produces nonzero output.'], correct: 1, explanation: 'Accuracy definition and note that the true error is unknown; repeatability is variability.' },
+          { id: 12, type: 'mc', topic: 'Sensors — Dynamic', question: 'Dynamic error refers to…', options: ['Error after steady state is reached','Error occurring until the output reaches steady response','The calibration offset only','Signal noise from the ADC'], correct: 1, explanation: 'Dynamic error is pre‑steady‑state deviation.' },
+          { id: 13, type: 'open', topic: 'Robotics — Basics', question: 'State the forward vs. inverse kinematics problems.', correct: 'Forward: compute end‑effector pose/trajectory from joint variables. Inverse: compute joint variables/trajectory to achieve desired end‑effector motion.', explanation: 'Matches manipulation slide.' },
+          { id: 14, type: 'mc', topic: 'Robotics — Evolution', question: 'Which historical item is correctly matched?', options: ['1956 UNIMATION; 1961 GM application; 1980 SCARA','1977 SCARA; 1990 WAVE language','1984 Robots Coord.; 1973 Stanford WAVE','2008 UNIMATION'], correct: 0, explanation: 'Sequence shown in slides.' },
+          { id: 15, type: 'mc', topic: 'Robotics — Performance', question: 'Which is NOT listed as a performance factor?', options: ['Load capacity','Joint velocity','Color of paint','Repeatability'], correct: 2, explanation: 'Color is not a factor.' },
+          { id: 16, type: 'open', topic: 'Robotics — End Effectors', question: 'Give two examples of tasks/end effectors in industrial robots.', correct: 'Examples: grippers for pick‑and‑place; welding torches; screwdriving tools; painting sprayers.', explanation: 'Any two relevant examples.' },
+          { id: 17, type: 'mc', topic: 'FMS — Concepts', question: 'Which statement about FMS flexibility types is TRUE?', options: ['Routing flexibility is about changing end‑effectors only.','Machine flexibility refers to different operation types a machine can perform for different parts and sizes.','Volume flexibility is the ability to change product design.','Product flexibility is unrelated to workstation flexibility.'], correct: 1, explanation: 'Matches the table definitions.' },
+          { id: 18, type: 'open', topic: 'FMS — Benefits', question: 'List three benefits of FMS that increase machine utilization.', correct: '24‑hour production; automatic tool/pallet handling; buffers keeping machines working; dynamic planning reducing idle time.', explanation: 'Summarizes the list.' },
+          { id: 19, type: 'mc', topic: 'FMS — Problems', question: 'Which is a challenge in FMS planning noted in the slides?', options: ['Choosing web framework','Selection of bases/pallets and part orientations; geometry‑dependent compatibility','Hiring marketing staff','GDPR compliance'], correct: 1, explanation: 'Bases/pallets/orientation and compatibility are listed.' },
+          { id: 20, type: 'open', topic: 'Material Flow', question: 'Name two layout/throughput concerns when locating machinery in an FMS.', correct: 'Balance processing time per machine; minimize part transport; maximize utilization; ensure redundancy where needed.', explanation: 'From FMS problems slide.' }
+        ]
       },
-      {
-        id: 3,
-        type: 'mc',
-        topic: 'Inputs & Outputs',
-        question: 'Intermediate products are…',
-        options: [
-          'Final goods sold to consumers.',
-          'Inputs used to produce other products, e.g., steel, engines, paints.',
-          'Always intangible services.',
-          'Synonymous with raw materials only.'
-        ],
-        correct: 1,
-        explanation: 'Intermediates are outputs from one unit used as inputs in another.'
+      mm: {
+        title: 'Material Management',
+        data: [
+          { id: 1, type: 'open', topic: 'Concepts', question: 'What is the central problem of material management, and what is its primary goal?', correct: 'Material management does not add value to the final product but incurs economic cost; the goal is to minimize it.', explanation: 'From the definition slide on materials flows and goal minimization.' },
+          { id: 2, type: 'mc', topic: 'Flows', question: 'Which of the following is NOT listed as a material category flowing through a factory?', options: ['Raw materials','Intermediate products','Finished products','Software licenses'], correct: 3, explanation: 'Slide lists raw materials, items for manufacturing, intermediate, finished, and waste.' },
+          { id: 3, type: 'mc', topic: 'Benefits & Risks', question: 'A benefit of good material management mentioned is…', options: ['Excessive stock','More production capacity','Low plant mobility','Higher additional costs'], correct: 1, explanation: 'Benefits include cost reduction, more capacity, larger distribution.' },
+          { id: 4, type: 'mc', topic: 'Benefits & Risks', question: 'A consequence of bad material management is…', options: ['Bigger distribution','Waste of materials','Higher throughput','Better client relationships'], correct: 1, explanation: 'Slides explicitly list waste, excessive stock, low mobility, worse relationships, extra costs.' },
+          { id: 5, type: 'open', topic: 'Principles', question: 'List three general principles of material management and their “ideal” states.', correct: 'Minimize transport distances → ideally no transport; minimize queues/idle times → ideally none; simple flows → ideally simple paths; minimize empty moves → ideally loaded both ways; increase occupancy → ideally always full; decrease energy cost → ideally gravity-driven; avoid manual handling → ideally 100% automated; unique identification → standardized automatic ID; optimized layout → minimal movements.', explanation: 'Summarizes points 1–9.' },
+          { id: 6, type: 'mc', topic: 'Planning IT', question: 'Which IT systems are shown under planning & control?', options: ['CRM and CMS','MRP I and MRP II','PLC and SCADA','MES and WMS only'], correct: 1, explanation: 'Slides show MRP I and MRP II.' },
+          { id: 7, type: 'open', topic: 'JIT', question: 'State the core idea of Just in Time (JIT) and its origin.', correct: 'Originated at Toyota in the 1950s; reduce waste and costs from unnecessary storage by producing to order — the right material, right time, right place, exact amount.', explanation: 'Directly from JIT slide.' },
+          { id: 8, type: 'mc', topic: 'JIT Foundations', question: 'Which item is NOT a JIT foundation listed?', options: ['Pull system','Limited batch production','Large safety stock','Reduction of times'], correct: 2, explanation: 'JIT calls for none/low stock with reliable suppliers.' },
+          { id: 9, type: 'mc', topic: 'JIT Tools', question: 'SMED in JIT refers to…', options: ['Supplier Management for Efficient Delivery','Single Minute Exchange of Dies (<10 min setup)','Smart Manufacturing Engineering Design','Stock Management for Emergency Demand'], correct: 1, explanation: 'SMED targets quick changeovers.' },
+          { id: 10, type: 'open', topic: '5S', question: 'List the 5S and give a one‑word translation for each.', correct: 'Seiri (sort), Seiton (systematic arrangement), Seiso (shine/clean), Seiketsu (standardize), Shitsuke (sustain).', explanation: 'From the JIT foundations slide.' },
+          { id: 11, type: 'mc', topic: 'Kanban', question: 'In the slides, Kanban is primarily presented as…', options: ['A forecasting algorithm','A visual card‑based system to visualize tasks and production state','A machining process','A quality certification'], correct: 1, explanation: 'Kanban = visual (kan) + card (ban).' },
+          { id: 12, type: 'open', topic: 'Identification', question: 'Why is identification necessary even when all materials are equal?', correct: 'For quality control and traceability purposes; to distinguish lots/batches and track history.', explanation: 'Identification slide.' },
+          { id: 13, type: 'mc', topic: 'Barcodes', question: 'Which statement about EAN‑13 is correct?', options: ['It has 10 digits: 9 data + 1 check.','Structure includes country (P), company (X), product (A), and control digit (C).','Reading is not guaranteed under any condition.','It cannot be resized.'], correct: 1, explanation: 'Slides show EAN structure PPXXXXXAAAAAC and properties: guaranteed if compliant; resizable.' },
+          { id: 14, type: 'mc', topic: 'Barcodes', question: 'A listed advantage of barcodes is…', options: ['Unidirectional reading only','Difficult to print','Omnidirectional reading and resizable','Incompatible with color printing'], correct: 2, explanation: 'Advantages include omnidirectional reading, resizable, different colors, guarantee of reading.' },
+          { id: 15, type: 'open', topic: 'RFID', question: 'Name the three power supply categories of RFID tags and define each briefly.', correct: 'Active (own battery), Passive (powered by reader’s RF field), Battery‑assisted passive (uses both sources).', explanation: 'Matches RFID tags slide.' },
+          { id: 16, type: 'mc', topic: 'RFID Range', question: 'For passive RFID tags, maximum read distance mainly depends on…', options: ['Reader firmware version','Antenna sizes of both reader and tag','Ambient temperature only','Tag color'], correct: 1, explanation: 'Slide states dependence on antenna sizes.' },
+          { id: 17, type: 'mc', topic: 'Transport', question: 'Which are examples of internal transport systems shown?', options: ['AGVs, overhead monorails, automated roller paths','Helicopters, forklifts, ships','Only conveyors','Human runners only'], correct: 0, explanation: 'Slides list belts/chains/rollers, overhead systems, ground systems, AGVs.' },
+          { id: 18, type: 'open', topic: 'Storage', question: 'What does AS/RS stand for and what problem does it address?', correct: 'Automated Storage and Retrieval System; automates warehousing to increase throughput and reduce manual handling and space/time waste.', explanation: 'Warehouse automation slide.' },
+          { id: 19, type: 'mc', topic: 'Selection/Picking', question: 'Which is a picking system category mentioned?', options: ['Manual only','Semiautomatic and automatic systems','Quantum selection','Telepathic sorting'], correct: 1, explanation: 'Slide lists semiautomatic and automatic systems with video references.' },
+          { id: 20, type: 'open', topic: 'Traceability', question: 'Define traceability in the context of material management and list two requirements for achieving it.', correct: 'Ability to trace origin, process history, distribution, and location of a product; requires collaboration and info sharing across the supply chain, common coding, and automatic identification.', explanation: 'Traceability slides.' }
+        ]
       },
-      {
-        id: 4,
-        type: 'open',
-        topic: 'Systems',
-        question: 'Sketch in words a production system and name its key elements and flows.',
-        correct: 'A set of interrelated elements aimed at obtaining goods/services; flows include raw materials (RM), intermediate products (IP), final products (FP) across production units (PU).',
-        explanation: 'Mentions RM, IP, FP and PUs as in the schematic.'
+      im: {
+        title: 'Information Management',
+        data: [
+          { id: 1, type: 'open', topic: 'CIM — Concept', question: 'Define Computer Integrated Manufacturing (CIM) in one or two sentences.', correct: 'Integration of the entire manufacturing enterprise using computer systems and data communications, together with new management philosophies, to computerize and integrate design, materials management, planning, warehousing, manufacturing and more.', explanation: 'CASA/SME definition condensed.' },
+          { id: 2, type: 'mc', topic: 'CIM — Integration', question: 'Which three types of integration are highlighted for CIM?', options: ['Physical, logical, philosophical','Hardware, software, people','Vertical, horizontal, diagonal','PLC, SCADA, ERP'], correct: 0, explanation: 'Slides list physic, logical, philosophical integration.' },
+          { id: 3, type: 'mc', topic: 'CIM — Goals', question: 'CIM’s current challenge is best described as…', options: ['Replacing all workers with robots','Automating only machining centers','Computer-based global integration across companies, breaking islands of automation and information','Moving from Ethernet back to serial links'], correct: 2, explanation: 'Challenge explicitly stated in slides.' },
+          { id: 4, type: 'open', topic: 'CIM & Business', question: 'Name two business-model areas affected by CIM (per the “forces/systems/integration” slide).', correct: 'Examples: industry forces, key trends, market forces, economic forces; benefits, systems, manufacturing integration.', explanation: 'From the CIM & Business Model slide.' },
+          { id: 5, type: 'mc', topic: 'Networks — OSI', question: 'Which layer pairing belongs to the OSI model?', options: ['Transport, Session, Presentation','Only Physical and Application','BIOS and Kernel','Sensor and Actuator'], correct: 0, explanation: 'Standard OSI layers include Transport, Session, Presentation, etc.' },
+          { id: 6, type: 'mc', topic: 'Fieldbus — Basics', question: 'A fieldbus is typically…', options: ['Analog, unidirectional, point-to-point','Digital, bidirectional, and point-to-multipoint over serial media','Only wireless and optical','A database protocol for ERP'], correct: 1, explanation: 'Slides describe digital, bidirectional, point‑to‑multipoint, often serial.' },
+          { id: 7, type: 'open', topic: 'Fieldbus — Timing', question: 'What time-related guarantee must an industrial network provide?', correct: 'Guarantee proper response time to events within specified limits (determinism).', explanation: 'Slide on quick response time requirement.' },
+          { id: 8, type: 'mc', topic: 'Fieldbus — Coexistence', question: '“Networks coexistence” in fieldbus context refers to…', options: ['Using only one vendor to avoid conflicts','Allowing different networks to interoperate or coexist in layered architectures','Replacing all serial buses with Ethernet','Duplicating all sensors for redundancy only'], correct: 1, explanation: 'Slide on coexistence.' },
+          { id: 9, type: 'mc', topic: 'Foundation Fieldbus', question: 'Which statement is TRUE about Foundation Fieldbus?', options: ['H1 is 31.25 kbit/s and supports intrinsic safety; HSE is Ethernet up to 100 Mbit/s.','H1 is 1 Gbit/s; HSE is for low-speed sensors only.','Only fiber is allowed for H1 and HSE.','Neither supports intrinsic safety.'], correct: 0, explanation: 'Slide details H1 vs HSE features.' },
+          { id: 10, type: 'mc', topic: 'CANopen', question: 'CAN (in CANopen) was originally developed for…', options: ['Aviation','Automotive manufacturing','Home IoT','Marine only'], correct: 1, explanation: 'Slides state CAN was created for the car industry.' },
+          { id: 11, type: 'mc', topic: 'AS-Interface', question: 'AS‑i is standardized as…', options: ['IEC 62026‑2 / EN 50295','IEEE 802.11','ISO 9001','IEC 61158‑Type 10 only'], correct: 0, explanation: 'Slide lists IEC62026‑2 and EN 50295.' },
+          { id: 12, type: 'open', topic: 'Ethernet', question: 'Why is Ethernet relevant in modern industrial networks?', correct: 'Provides high‑speed connectivity (e.g., 100 Mbit/s and beyond) and integrates heterogeneous devices and higher‑level systems for horizontal integration.', explanation: 'Based on Ethernet and HSE slides.' },
+          { id: 13, type: 'open', topic: 'ERP vs. MES/MRP', question: 'Differentiate ERP, MES, and MRP II in one sentence each.', correct: 'ERP: enterprise‑wide planning/integration across functions; MES: executes/monitors production on the shop floor; MRP II: plans manufacturing resources beyond materials, integrating capacity and scheduling.', explanation: 'From applications slides.' },
+          { id: 14, type: 'mc', topic: 'SCADA — Definition', question: 'SCADA stands for…', options: ['System Control And Data Administration','Supervisory Control And Data Acquisition','Shop-floor Computation And Data Analysis','Secure Control And Device Access'], correct: 1, explanation: 'Expansion given on slides.' },
+          { id: 15, type: 'mc', topic: 'SCADA — Functions', question: 'Which is NOT a SCADA functionality listed?', options: ['Collect, store, and display device/alarm data','Execute operator control actions','Alert operators to events and log them','3D printing of spare parts'], correct: 3, explanation: '3D printing is not part of SCADA functions.' },
+          { id: 16, type: 'open', topic: 'SCADA — Architecture', question: 'Name two typical components in a SCADA architecture.', correct: 'Examples: data server, industrial network, client HMIs, PLC/RTU devices.', explanation: 'Slide shows data server and clients over industrial/Ethernet networks.' },
+          { id: 17, type: 'open', topic: 'Simulation', question: 'What is the purpose of industrial simulation applications?', correct: 'Mimic real systems to predict responses and allow study/experimentation with complex systems before changes are made.', explanation: 'Simulation slides.' },
+          { id: 18, type: 'mc', topic: 'Trends', question: 'Which trending topics are highlighted?', options: ['Blockchain and VR','Big Data and Internet of Things (IoT)','CAD and CAM only','Steam power and pneumatic logic'], correct: 1, explanation: 'Slides list Big Data and IoT with video references.' },
+          { id: 19, type: 'open', topic: 'IoT', question: 'Give one example of how IoT can enhance a manufacturing process.', correct: 'Sensorized equipment streaming data for predictive maintenance and real‑time optimization across the MES/SCADA stack.', explanation: 'Generalized from the IoT slide.' },
+          { id: 20, type: 'mc', topic: 'CIM Definition Source', question: 'CASA is part of which organization, according to the slides?', options: ['IEEE','Society of Manufacturing Engineers (SME)','NIST','ISO'], correct: 1, explanation: 'Slides state CASA is part of SME.' }
+        ]
       },
-      {
-        id: 5,
-        type: 'mc',
-        topic: 'Economic Sectors',
-        question: 'Which activity belongs to the primary sector as defined here?',
-        options: [
-          'Automobile assembly',
-          'Textile dyeing',
-          'Apiculture',
-          'Retail logistics'
-        ],
-        correct: 2,
-        explanation: 'Primary sector extracts from nature; apiculture (beekeeping) qualifies.'
-      },
-      {
-        id: 6,
-        type: 'open',
-        topic: 'Economic Sectors',
-        question: 'Differentiate the primary, secondary, and tertiary sectors in one sentence each.',
-        correct: 'Primary: extraction of resources from nature; Secondary: conversion of resources into finished goods; Tertiary: services that support the economy without tangible goods.',
-        explanation: 'Matches slide definitions.'
-      },
-      {
-        id: 7,
-        type: 'mc',
-        topic: 'Manufacturing — Concept',
-        question: 'Manufacturing, in this course, most closely means…',
-        options: [
-          'Any artisanal one-off craft work only.',
-          'Production of objects in series, at mass volumes, via industrial means.',
-          'Only software production.',
-          'Only extraction activities.'
-        ],
-        correct: 1,
-        explanation: 'Manufacturing is associated with serial, mass production of goods by industrial means.'
-      },
-      {
-        id: 8,
-        type: 'mc',
-        topic: 'Manufacturing — Classification',
-        question: 'Which pairing is correct for discrete vs. continuous manufacturing?',
-        options: [
-          'Continuous: toys; Discrete: gasoline',
-          'Continuous: cement; Discrete: cars',
-          'Continuous: appliances; Discrete: steel',
-          'Continuous: mobile phones; Discrete: crude oil'
-        ],
-        correct: 1,
-        explanation: 'Continuous (process) yields indistinct units like cement; discrete produces countable items like cars.'
-      },
-      {
-        id: 9,
-        type: 'open',
-        topic: 'Industrial Processes',
-        question: 'Give two examples of processes from two different industries and the type of products they help produce.',
-        correct: 'Textiles: dyeing or knitting → garments; Car: machining, welding, assembly, painting → vehicles; Petroleum: cracking or fractional distillation → fuels/lubricants.',
-        explanation: 'Any two industries with valid processes and outputs earns full credit.'
-      },
-      {
-        id: 10,
-        type: 'mc',
-        topic: 'Automation — Hierarchy',
-        question: 'Which sequence goes from lower to higher in a typical manufacturing automation hierarchy?',
-        options: [
-          'ERP → SCADA → PLC → Sensors/Actuators',
-          'Sensors/Actuators → PLC → SCADA/MES → ERP',
-          'MES → ERP → PLC → Sensors/Actuators',
-          'SCADA → Sensors → ERP → PLC'
-        ],
-        correct: 1,
-        explanation: 'Field (sensors/actuators) → control (PLC) → supervision/operations (SCADA/MES) → enterprise (ERP).'
-      },
-      {
-        id: 11,
-        type: 'open',
-        topic: 'Automation — Software',
-        question: 'Name two categories of software commonly used in manufacturing and give an example task for each.',
-        correct: 'Examples: CAD/CAM for design & toolpaths; MES for operations tracking; SCADA for supervision/control; ERP for enterprise planning; WMS for warehouse management.',
-        explanation: 'Any two correct categories + tasks.'
-      },
-      {
-        id: 12,
-        type: 'mc',
-        topic: 'Manufacturing — Classification',
-        question: 'Discrete manufacturing is BEST characterized by…',
-        options: [
-          'Undistinguishable output stream like gasoline',
-          'Clearly countable units like toys or appliances',
-          'Operations that occur only in batch chemical plants',
-          'Production that occurs only in labs'
-        ],
-        correct: 1,
-        explanation: 'Discrete → distinct countable units.'
-      },
-      {
-        id: 13,
-        type: 'open',
-        topic: 'Production — Scope',
-        question: 'List three non-production (in the narrow sense) activities that are still part of the production function as taught here.',
-        correct: 'E.g., raw materials handling, storage, and distribution (logistics). Others like packaging and internal transport also acceptable.',
-        explanation: 'Drawn directly from the production definition slide.'
-      },
-      {
-        id: 14,
-        type: 'mc',
-        topic: 'Inputs & Outputs',
-        question: 'Which is TRUE of factors of production vs. intermediate products?',
-        options: [
-          'Both are consumed into and become the final product.',
-          'Factors are not part of the final product; intermediates usually do become part of downstream outputs.',
-          'Intermediates are never transformed further.',
-          'Factors always refer only to finance capital.'
-        ],
-        correct: 1,
-        explanation: 'Factors enable production without being part of the product; intermediates are transformed further.'
-      },
-      {
-        id: 15,
-        type: 'open',
-        topic: 'Industry 4.0',
-        question: 'What does “bringing the real and virtual world together” imply for manufacturing, in one or two sentences?',
-        correct: 'Digitally integrating design, production, and monitoring (e.g., sensors + data + simulation) to drive a smart, connected enterprise characteristic of Industry 4.0.',
-        explanation: 'Synthesis encouraged; phrasing can vary.'
+      ic: {
+        title: 'Industrial Communications',
+        data: [
+          { id: 1, type: 'open', topic: 'Fieldbus — Definition', question: 'Define a fieldbus in one sentence and name two key characteristics.', correct: 'A digital industrial network designed to interconnect controllers, sensors, and actuators; typically serial, bidirectional, and multipoint.', explanation: 'Definition and traits from slides.' },
+          { id: 2, type: 'mc', topic: 'Fieldbus — Pros/Cons', question: 'Which item is NOT listed as an advantage of fieldbuses?', options: ['Wiring minimization and cost savings','Simpler commissioning and normalized interfaces','Remote engineering support','Guaranteed lowest possible response time in every case'], correct: 3, explanation: 'Slides mention slightly higher response times as a disadvantage.' },
+          { id: 3, type: 'mc', topic: 'Automation Pyramid', question: 'Match levels to example technologies in the pyramid.', options: ['Plant: Profibus‑DP; Field: TCP/IP','Plant (Ethernet/TCP/IP), Cell (Profibus‑FMS), Field (Profibus‑DP/PA)','Field: ERP; Plant: Sensors','Cell: 4–20 mA only'], correct: 1, explanation: 'As shown in pyramid slide.' },
+          { id: 4, type: 'open', topic: 'OSI Model', question: 'Name the seven OSI layers in order and give a one‑phrase role for two of them.', correct: 'Physical, Data Link, Network, Transport, Session, Presentation, Application. Roles sample: Transport segments and ensures reliable delivery; Physical carries bits as signals.', explanation: 'From OSI table.' },
+          { id: 5, type: 'mc', topic: 'PROFIBUS — Profiles', question: 'Which PROFIBUS profile pairs are correct?', options: ['PA → process automation devices with two‑wire power+data; DP → high‑speed device comms; FMS → PLC/PC communications','PA → high‑speed cell; DP → intrinsically safe process; FMS → sensors only','DP → only acyclic; PA → only cyclic','FMS → field‑level only'], correct: 0, explanation: 'PA (process, two‑wire, IS), DP (high‑speed), FMS (cell/control level).' },
+          { id: 6, type: 'mc', topic: 'PROFIBUS — States', question: 'In DP operation modes, which description matches “Clear”?', options: ['No communication between master and slaves','Master reads from slaves but does not write outputs','Master exchanges inputs and outputs cyclically','Only acyclic alarm messages are allowed'], correct: 1, explanation: 'States listed: Stop, Clear, Operate.' },
+          { id: 7, type: 'mc', topic: 'Messages', question: 'Which pairing of message acronym → meaning is correct?', options: ['SDN → Send Data with Acknowledge','RDR → Request Data with Reply','SRD → Send and Request Data (no write/read)','CRDR/CSRD → Acyclic critical messages scheduled each cycle'], correct: 1, explanation: 'SDA acknowledge; SDN no ack; SRD is Send and Request Data; CRDR/CSRD acyclic critical.' },
+          { id: 8, type: 'open', topic: 'Physical Layer', question: 'List two physical media and two topologies commonly used in industrial networks.', correct: 'Media: twisted pair, optical fiber, infrared, radio. Topologies: star, ring, tree, linear bus.', explanation: 'From Physical Layer slide.' },
+          { id: 9, type: 'mc', topic: 'Determinism', question: 'Industrial fieldbuses must guarantee…', options: ['Absolute zero latency','Deterministic response within specified time bounds to events','Only best‑effort delivery','Packet encryption by default'], correct: 1, explanation: 'Response‑time guarantee is emphasized.' },
+          { id: 10, type: 'mc', topic: 'Medium Access', question: 'Which is NOT a listed medium access method?', options: ['Polling','CSMA','Token passing','Aloha with collision avoidance only'], correct: 3, explanation: 'Slides list polling, time‑division, CSMA, token.' },
+          { id: 11, type: 'mc', topic: 'Standards', question: 'According to IEC 61158 (circa 2000), which protocols were standardized as fieldbus types?', options: ['PROFIBUS, Foundation Fieldbus H1/HSE, ControlNet, P‑NET, SwiftNet, WorldFIP, Interbus','Modbus TCP only','Only Ethernet/IP and PROFINET','Zigbee and Wi‑Fi'], correct: 0, explanation: 'List shown on standardization slide.' },
+          { id: 12, type: 'open', topic: 'PROFIBUS — Specs', question: 'Give two technical specs of PROFIBUS from the slides (speed, node count, or distances).', correct: 'Example: speeds 9.6 kBaud up to 12 Mbit/s; up to 127 stations (32 without repeaters); distances: e.g., 200 m at 500 kBaud; 600 m at 187.5 kBaud; 1200 m at 93.75 kBaud.', explanation: 'Any two correct facts earn credit.' },
+          { id: 13, type: 'mc', topic: 'Foundation Fieldbus', question: 'Which statement about FF H1 vs HSE is TRUE?', options: ['H1 31.25 kbit/s, power+data on same pair, supports intrinsic safety; HSE up to 100 Mbit/s over Ethernet','H1 Gbit/s over fiber only; HSE for 4–20 mA loops','HSE requires proprietary hardware only','H1 cannot use fiber'], correct: 0, explanation: 'Matches FF slides.' },
+          { id: 14, type: 'mc', topic: 'CAN/CANopen', question: 'Which feature belongs to CAN/CANopen per slides?', options: ['Single‑master only','No error detection','Message priority and guaranteed latency times with automatic retransmission','Only star topology allowed'], correct: 2, explanation: 'Slides highlight priority, latency guarantees, retransmission, robust consistency.' },
+          { id: 15, type: 'open', topic: 'CIP Family', question: 'Name two buses in the CIP family and one distinctive feature of either.', correct: 'DeviceNet (separate power/control wires, up to 64+ nodes, multiple masters) and ControlNet (deterministic, planned communication, redundant cabling, up to 5 Mbit/s); EtherNet/IP also part of CIP.', explanation: 'From CIP slides.' },
+          { id: 16, type: 'mc', topic: 'AS‑Interface', question: 'AS‑i is standardized as… and is ideal for…', options: ['IEC 61158; motion control','IEC 62026‑2 / EN 50295; binary sensors/actuators with data+power on the same cable','ISO 9001; quality audits','IEEE 802.3; IP routing'], correct: 1, explanation: 'Matches AS‑i slides.' },
+          { id: 17, type: 'mc', topic: 'AS‑i Capacity', question: 'Which statement about AS‑i capacities is correct?', options: ['Max 32 devices only','Up to 124 sensors and 124 actuators (standard), more with extended addressing; ~100 m cable per segment (300 m with repeaters)','Fiber mandatory with yellow cable','Topology must be ring'], correct: 1, explanation: 'Values and cable limits from slides.' },
+          { id: 18, type: 'open', topic: 'Industrial Ethernet', question: 'Why do many vendors adopt Industrial Ethernet?', correct: 'Uses non‑proprietary protocols lowering cost and simplifying interconnection across manufacturers; adapts Ethernet to real‑time needs.', explanation: 'From Internet‑based buses slides.' },
+          { id: 19, type: 'mc', topic: 'POWERLINK', question: 'Ethernet POWERLINK is described as…', options: ['A hardware chip only','Software running on standard Ethernet hardware enabling precise isochronous real‑time communication','Wi‑Fi variant for warehouses','A barcode protocol'], correct: 1, explanation: 'POWERLINK is software over standard hardware with isochronous timing.' },
+          { id: 20, type: 'open', topic: 'Coexistence', question: 'What does “coexistence of multiple networks and protocols” imply for plant design?', correct: 'Use gateways/protocol adapters and layered architectures so heterogeneous networks can interoperate across pyramid levels.', explanation: 'From coexistence and protocol adapters slides.' }
+        ]
       }
-    ];
+    };
 
     // === State ===
     let attempts = 0, correct = 0;
+    let currentKey = 'intro';
+    const STATE = {}; // per-question state: { answered, correct, selectedIndex, revealed }
+    let shuffleOn = false;
+
     const $grid = document.getElementById('quizGrid');
+    const $module = document.getElementById('moduleSelect');
+    const $title = document.getElementById('moduleTitle');
     const $type = document.getElementById('typeFilter');
     const $topic = document.getElementById('topicFilter');
     const $search = document.getElementById('searchBox');
@@ -275,105 +240,155 @@
     const $score = document.getElementById('score');
     const $progress = document.getElementById('progress');
 
-    // Populate topic filter
-    const topics = Array.from(new Set(DATA.map(q => q.topic))).sort();
-    $topic.innerHTML = `<option value="all">All topics</option>` + topics.map(t => `<option value="${t}">${t}</option>`).join('');
+    function keyFor(mod, id){ return mod + '|' + id; }
 
-    function matchFilters(q) {
-      const typeOk = $type.value === 'all' || q.type === $type.value;
-      const topicOk = $topic.value === 'all' || q.topic === $topic.value;
-      const s = $search.value.trim().toLowerCase();
-      const searchOk = !s || q.question.toLowerCase().includes(s) || (q.options||[]).some(o => o.toLowerCase().includes(s));
-      return typeOk && topicOk && searchOk;
+    function populateTopics(){
+      const data = MODULES[currentKey].data;
+      const topics = Array.from(new Set(data.map(q => q.topic))).sort();
+      const prev = $topic.value || 'all';
+      $topic.innerHTML = `<option value="all">All topics</option>` + topics.map(t => `<option value="${t}">${t}</option>`).join('');
+      if ([...$topic.options].some(o => o.value === prev)) $topic.value = prev; else $topic.value = 'all';
     }
 
-    function updateProgress(shown){
-      $progress.textContent = `${shown} / ${DATA.length} shown`;
+    function filterList(){
+      const data = MODULES[currentKey].data.slice();
+      const s = $search.value.trim().toLowerCase();
+      let list = data.filter(q => {
+        const typeOk = $type.value === 'all' || q.type === $type.value;
+        const topicOk = $topic.value === 'all' || q.topic === $topic.value;
+        const searchOk = !s || [q.question, q.correct, q.explanation, ...(q.options||[])].join(' ').toLowerCase().includes(s);
+        return typeOk && topicOk && searchOk;
+      });
+      if (shuffleOn) list.sort(() => Math.random() - 0.5);
+      return list;
+    }
+
+    function updateScoreUI(){
       $score.textContent = `Score: ${correct} correct / ${attempts} attempts`;
     }
 
-    function render() {
-      $grid.innerHTML = '';
-      const shown = DATA.filter(matchFilters);
-      shown.forEach(q => $grid.appendChild(renderCard(q)));
-      updateProgress(shown.length);
+    function updateProgressUI(list){
+      $progress.textContent = `${list.length} / ${MODULES[currentKey].data.length} shown`;
     }
 
-    function renderCard(q) {
-      const card = document.createElement('div');
-      card.className = 'card';
-      const meta = `<div class="meta"><span class="tag">${q.type === 'mc' ? 'Multiple Choice' : 'Open‑ended'}</span> · <span class="tag">${q.topic}</span></div>`;
-      const title = `<h3>Q${q.id}. ${q.question}</h3>`;
+    function render(){
+      const list = filterList();
+      $title.textContent = MODULES[currentKey].title;
+      populateTopics();
+      updateProgressUI(list);
+      updateScoreUI();
 
-      const container = document.createElement('div');
-      container.innerHTML = meta + title + `<div class="qtext"></div>`;
+      const cards = list.map(q => {
+        const k = keyFor(currentKey, q.id);
+        const st = STATE[k] || {};
+        const isMC = q.type === 'mc';
+        const optionsHTML = isMC ? `
+          <div class="options" role="group" aria-label="Options">
+            ${(q.options||[]).map((opt, i) => {
+              const checked = st.selectedIndex === i ? 'aria-checked="true"' : 'aria-checked="false"';
+              return `<div class="option" data-mod="${currentKey}" data-id="${q.id}" data-index="${i}" role="radio" tabindex="0" ${checked}>${opt}</div>`;
+            }).join('')}
+          </div>` : '';
 
-      if (q.type === 'mc') {
-        const list = document.createElement('div');
-        list.className = 'options';
-        q.options.forEach((opt, idx) => {
-          const btn = document.createElement('button');
-          btn.className = 'option';
-          btn.type = 'button';
-          btn.setAttribute('aria-checked', 'false');
-          btn.textContent = opt;
-          btn.addEventListener('click', () => {
-            attempts++;
-            const correctPick = idx === q.correct;
-            if (correctPick) correct++;
-            [...list.children].forEach((c, i) => {
-              c.disabled = true;
-              c.setAttribute('aria-checked', String(i === idx));
-              if (i === q.correct) c.style.borderColor = 'var(--good)';
-              if (i === idx && !correctPick) c.style.borderColor = 'var(--bad)';
-            });
-            ans.classList.remove('hidden');
-            ans.classList.add(correctPick ? 'correct' : 'incorrect');
-            updateProgress(document.querySelectorAll('#quizGrid .card').length);
-          });
-          list.appendChild(btn);
-        });
-        container.appendChild(list);
-      } else {
-        const reveal = document.createElement('div');
-        reveal.className = 'reveal';
-        const showBtn = document.createElement('button');
-        showBtn.className = 'btn-secondary';
-        showBtn.textContent = 'Reveal ideal answer';
-        showBtn.addEventListener('click', () => {
-          ans.classList.toggle('hidden');
-        });
-        reveal.appendChild(showBtn);
-        container.appendChild(reveal);
+        const answerVisible = !!st.revealed || (isMC && st.answered);
+        const correctnessClass = isMC && st.answered ? (st.correct ? 'answer correct' : 'answer incorrect') : 'answer';
+        const correctText = isMC ? (typeof q.correct === 'number' ? q.options[q.correct] : q.correct) : q.correct;
+
+        return `
+          <div class="card" id="q-${currentKey}-${q.id}">
+            <h3>${q.topic}</h3>
+            <div class="meta">#${q.id} · ${q.type === 'mc' ? 'Multiple Choice' : 'Open‑ended'}</div>
+            <div class="qtext">${q.question}</div>
+            ${optionsHTML}
+            <div class="reveal">
+              <button class="btn-secondary revealBtn" data-mod="${currentKey}" data-id="${q.id}">${answerVisible ? 'Hide answer' : 'Reveal ideal answer'}</button>
+              ${isMC ? '' : '<span class="tag">Self‑check</span>'}
+            </div>
+            <div class="${answerVisible ? correctnessClass : 'answer hidden'}" id="ans-${currentKey}-${q.id}">
+              <div><strong>Answer:</strong> ${correctText}</div>
+              ${q.explanation ? `<div style="margin-top:6px"><em>Why:</em> ${q.explanation}</div>` : ''}
+              ${isMC && st.answered ? `<div style="margin-top:8px">You chose: ${typeof st.selectedIndex==='number' ? q.options[st.selectedIndex] : '—'}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      $grid.innerHTML = cards || '<div class="card"><div class="qtext">No questions match your filters.</div></div>';
+
+      // Attach handlers
+      document.querySelectorAll('.option').forEach(optEl => {
+        optEl.addEventListener('click', onChoose);
+        optEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChoose.call(optEl, e); } });
+      });
+      document.querySelectorAll('.revealBtn').forEach(btn => btn.addEventListener('click', onReveal));
+    }
+
+    function onChoose(e){
+      const mod = this.getAttribute('data-mod');
+      const id = parseInt(this.getAttribute('data-id'));
+      const idx = parseInt(this.getAttribute('data-index'));
+      const q = MODULES[mod].data.find(x => x.id === id);
+      const k = keyFor(mod, id);
+      const st = STATE[k] || (STATE[k] = {});
+      if (st.answered) {
+        // Do not change scoring after first answer; just update selection UI
       }
+      // Set selection UI
+      const group = this.parentElement.querySelectorAll('.option');
+      group.forEach(el => el.setAttribute('aria-checked', 'false'));
+      this.setAttribute('aria-checked', 'true');
 
-      const ans = document.createElement('div');
-      ans.className = 'answer hidden';
-      ans.innerHTML = `<strong>Answer:</strong> ${q.type === 'mc' ? q.options[q.correct] : q.correct}` + (q.explanation ? `<br><em>Why:</em> ${q.explanation}` : '');
-      container.appendChild(ans);
+      if (!st.answered) {
+        attempts++;
+        if (typeof q.correct === 'number' && idx === q.correct) { correct++; st.correct = true; } else { st.correct = false; }
+        st.answered = true;
+      }
+      st.selectedIndex = idx;
+      st.revealed = true; // show the official answer after first choice
 
-      card.appendChild(container);
-      return card;
+      updateScoreUI();
+      const ans = document.getElementById(`ans-${mod}-${id}`);
+      if (ans) {
+        ans.classList.remove('hidden');
+        ans.className = 'answer ' + (st.correct ? 'correct' : 'incorrect');
+        let chosen = (typeof st.selectedIndex==='number') ? (q.options[st.selectedIndex]||'') : '';
+        ans.innerHTML = `<div><strong>Answer:</strong> ${typeof q.correct==='number'? q.options[q.correct] : q.correct}</div>` +
+                        (q.explanation ? `<div style="margin-top:6px"><em>Why:</em> ${q.explanation}</div>` : '') +
+                        `<div style="margin-top:8px">You chose: ${chosen}</div>`;
+      }
     }
 
+    function onReveal(e){
+      const mod = this.getAttribute('data-mod');
+      const id = parseInt(this.getAttribute('data-id'));
+      const k = keyFor(mod, id);
+      const q = MODULES[mod].data.find(x => x.id === id);
+      const st = STATE[k] || (STATE[k] = {});
+      st.revealed = !st.revealed;
+      const ans = document.getElementById(`ans-${mod}-${id}`);
+      if (!ans) return;
+      if (st.revealed) {
+        ans.classList.remove('hidden');
+        ans.className = 'answer';
+        ans.innerHTML = `<div><strong>Answer:</strong> ${typeof q.correct==='number'? q.options[q.correct] : q.correct}</div>` +
+                        (q.explanation ? `<div style="margin-top:6px"><em>Why:</em> ${q.explanation}</div>` : '');
+        this.textContent = 'Hide answer';
+      } else {
+        ans.classList.add('hidden');
+        this.textContent = 'Reveal ideal answer';
+      }
+    }
+
+    // Controls
+    $module.addEventListener('change', () => { currentKey = $module.value; render(); });
     $type.addEventListener('change', render);
     $topic.addEventListener('change', render);
-    $search.addEventListener('input', render);
-    $shuffle.addEventListener('click', () => {
-      // Fisher–Yates
-      for (let i = DATA.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [DATA[i], DATA[j]] = [DATA[j], DATA[i]];
-      }
-      render();
-    });
+    $search.addEventListener('input', () => { render(); });
+    $shuffle.addEventListener('click', () => { shuffleOn = !shuffleOn; $shuffle.textContent = shuffleOn ? 'Unshuffle' : 'Shuffle'; render(); });
     $reset.addEventListener('click', () => {
-      attempts = 0; correct = 0;
-      document.querySelectorAll('.option').forEach(b => { b.disabled = false; b.setAttribute('aria-checked','false'); b.style.borderColor = '#384457'; });
-      document.querySelectorAll('.answer').forEach(a => { a.className = 'answer hidden'; });
-      updateProgress(document.querySelectorAll('#quizGrid .card').length);
+      attempts = 0; correct = 0; for (const k in STATE) delete STATE[k]; updateScoreUI(); render();
     });
 
+    // Boot
     render();
   </script>
 </body>
